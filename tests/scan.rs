@@ -174,6 +174,40 @@ fn assignment_name_survives_masking() {
     assert_eq!(out, format!("OPENAI_API_KEY={}…[REDACTED]", &value[..4]));
 }
 
+/// Debian package lines carry the version epoch in front of a colon, and apt
+/// prints `passwd arm64 1:4.17…` for every download: reading that as
+/// `key: value` masked whole apt-get logs in a cold cell build.
+#[test]
+fn debian_version_epochs_are_untouched() {
+    let cases = [
+        "Get:1 http://deb.debian.org/debian trixie-security/main arm64 passwd arm64 1:4.17.0-1+deb13u1\n",
+        "Get:3 http://security.debian.org/debian-security trixie-security/main all passwd_1:4.17.0-1+deb13u1\n",
+        "Unpacking passwd (1:4.17.0-1+deb13u1) over (1:4.17.0-1+deb13u1) ...\n",
+    ];
+    for text in cases {
+        let out = masked(text);
+        assert_eq!(out, text, "apt line was masked: {text:?}");
+    }
+}
+
+/// The colon tightening must not lose `password: value` itself, with or
+/// without a space, a suffix, or quotes.
+#[test]
+fn colon_assignments_are_still_masked() {
+    let value = tok(34, 48, b"0123456789abcdef");
+    for text in [
+        format!("password: {value}\n"),
+        format!("PASSWD: {value}\n"),
+        format!("db_password: \"{value}\"\n"),
+        format!("password : {value}\n"),
+        format!("password_hash: {value}\n"),
+    ] {
+        let out = masked(&text);
+        assert!(out.contains("…[REDACTED]"), "not masked: {out:?}");
+        assert!(!out.contains(&value), "value readable: {out:?}");
+    }
+}
+
 /// Things that look random but are not credentials. Masking these would eat
 /// real content out of the model's context.
 #[test]

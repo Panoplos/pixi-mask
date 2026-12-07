@@ -28,9 +28,13 @@ pub static EXTRA: &[Rule] = &[
     // with a digit somewhere, or (next rule) 24+ letters-only chars with no
     // separators, which rules out dotted code paths like
     // `SETTINGS_DEFAULTS.compaction.reserveTokens`.
+    //
+    // A `:` never follows a digit here: Debian package lines put the version
+    // epoch right before it (`passwd arm64 1:4.17…`, `passwd_1:4.17…`), and
+    // reading that as `key: value` masked apt-get output. `=` is unaffected.
     Rule {
         id: "assignment-secret",
-        regex: r#"(?i)[\w.-]{0,50}?(?:access|auth|api|credential|creds|key|passw(?:or)?d|secret|token)[ \t\w.-]{0,10}["'\s]{0,3}(?:=|:|:=)[\x60"'\s=]{0,5}([A-Za-z0-9_\-./+=]{15,}[0-9][A-Za-z0-9_\-./+=]*)"#,
+        regex: r#"(?i)[\w.-]{0,50}?(?:access|auth|api|credential|creds|key|passw(?:or)?d|secret|token)(?:[ \t\w.-]{0,10}["'\s]{0,3}(?:=|:=)|[ \t\w.-]{0,9}[ \tA-Za-z_.\-]["'\s]{0,3}:|["'\s]{0,3}:)[\x60"'\s=]{0,5}([A-Za-z0-9_\-./+=]{15,}[0-9][A-Za-z0-9_\-./+=]*)"#,
         entropy: Some(3.2),
         secret_group: Some(1),
         keywords: ASSIGN_KEYWORDS,

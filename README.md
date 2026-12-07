@@ -124,7 +124,7 @@ junk.
 ## Install
 
 ```bash
-cargo install --git https://github.com/Panoplos/pixi-mask --tag v0.3.0
+cargo install --git https://github.com/Panoplos/pixi-mask --tag v0.3.1
 # or from a checkout:
 cargo build --release && ln -sf "$PWD/target/release/pixi-mask" ~/.local/bin/pixi-mask
 ```
@@ -132,7 +132,7 @@ cargo build --release && ln -sf "$PWD/target/release/pixi-mask" ~/.local/bin/pix
 As a dependency:
 
 ```toml
-pixi-mask = { git = "https://github.com/Panoplos/pixi-mask", tag = "v0.3.0" }
+pixi-mask = { git = "https://github.com/Panoplos/pixi-mask", tag = "v0.3.1" }
 ```
 
 ## Usage
